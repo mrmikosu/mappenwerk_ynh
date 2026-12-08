@@ -15,3 +15,18 @@
 ```bash
 sudo yunohost app upgrade mappenwerk -u https://github.com/mrmikosu/mappenwerk_ynh
 ```
+
+## First login (soft-launch)
+
+Registration is closed. Create the admin user on the server:
+
+```bash
+cd /var/www/mappenwerk
+sudo -u mappenwerk -H bash -lc '
+  export PATH="$(ls -d /opt/node_n/n/versions/node/22*/bin | tail -1):$PATH"
+  set -a; . ./.env; set +a
+  node scripts/bootstrap-admin.mjs
+'
+```
+
+Default: `bewerbung@wollgramm.de` / `Wollgramm2026!` (override with `ADMIN_EMAIL` / `ADMIN_PASSWORD`).
