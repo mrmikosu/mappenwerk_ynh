@@ -1,4 +1,5 @@
-DATABASE_URL=file:__DATA_DIR__/prod.db
+# Absolute SQLite path (Prisma: file:/abs/path.db)
+DATABASE_URL="file:__DATA_DIR__/prod.db"
 SESSION_SECRET=__SESSION_SECRET__
 TOKEN_PEPPER=__TOKEN_PEPPER__
 APP_URL=https://__DOMAIN__

@@ -24,7 +24,7 @@ ynh_script_progression "Updating APP_URL..."
 
 session_secret="$(ynh_app_setting_get --key=session_secret)"
 token_pepper="$(ynh_app_setting_get --key=token_pepper)"
-ynh_config_add --template=".env" --destination="$install_dir/.env"
+ynh_config_add --template="dotenv" --destination="$install_dir/.env"
 chmod 400 "$install_dir/.env"
 chown "$app:$app" "$install_dir/.env"
 

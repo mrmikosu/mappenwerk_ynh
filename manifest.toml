@@ -8,7 +8,7 @@ description.en = "Applicant portfolio with public mappe, print cards and QR anal
 description.fr = "Portfolio candidat avec mappe publique, cartes imprimées et analytics QR"
 description.de = "Bewerber-Mappe mit öffentlicher Web-Mappe, Druckkarten und QR-Analytics"
 
-version = "0.1.0~ynh1"
+version = "0.1.0~ynh2"
 
 maintainers = ["Michael Wollgramm"]
 
@@ -48,7 +48,7 @@ ram.runtime = "400M"
     # Upstream Next.js app (update URL/sha after pushing bewerber-portal to GitHub).
     url = "https://github.com/mrmikosu/bewerber-portal/archive/refs/heads/main.tar.gz"
     sha256 = "4b7ce7d77426d31559be49e7ff5dfb9c82f635b51e0cee7a7b6af6e1c8141499"
-    # During packaging tests you can override with a local tarball via install args / pack-source.sh
+    in_subdir = true
 
     autoupdate.strategy = "latest_github_tag"
     autoupdate.upstream = "https://github.com/mrmikosu/bewerber-portal"
