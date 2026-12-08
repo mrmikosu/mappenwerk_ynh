@@ -1,0 +1,72 @@
+#!/bin/bash
+
+source _common.sh
+source /usr/share/yunohost/helpers
+
+#=================================================
+# STOP SYSTEMD SERVICE
+#=================================================
+ynh_script_progression "Stopping $app's systemd service..."
+
+ynh_systemctl --service="$app" --action="stop"
+
+#=================================================
+# DOWNLOAD, CHECK AND UNPACK SOURCE
+#=================================================
+ynh_script_progression "Upgrading source files..."
+
+# Keep runtime env; uploads live in data_dir via symlink
+ynh_setup_source --dest_dir="$install_dir" --full_replace --keep=".env"
+
+chmod -R o-rwx "$install_dir"
+chown -R "$app:$app" "$install_dir"
+
+#=================================================
+# UPDATE CONFIG / DATA LINKS
+#=================================================
+ynh_script_progression "Updating configuration..."
+
+session_secret="${session_secret:-$(ynh_app_setting_get --key=session_secret)}"
+token_pepper="${token_pepper:-$(ynh_app_setting_get --key=token_pepper)}"
+ynh_config_add --template=".env" --destination="$install_dir/.env"
+chmod 400 "$install_dir/.env"
+chown "$app:$app" "$install_dir/.env"
+
+mappenwerk_setup_data_links
+
+#=================================================
+# BUILD APP
+#=================================================
+ynh_script_progression "Rebuilding $app..."
+
+pushd "$install_dir"
+  ynh_hide_warnings ynh_exec_as_app npm ci
+  ynh_hide_warnings ynh_exec_as_app npx prisma generate
+  ynh_hide_warnings ynh_exec_as_app npx prisma migrate deploy
+  ynh_hide_warnings ynh_exec_as_app NODE_OPTIONS="--max-old-space-size=3072" npm run build
+  ynh_hide_warnings ynh_exec_as_app npm prune --omit=dev
+popd
+
+chown -R "$app:$app" "$install_dir" "$data_dir"
+
+#=================================================
+# REAPPLY SYSTEM CONFIGURATIONS
+#=================================================
+ynh_script_progression "Upgrading system configurations related to $app..."
+
+ynh_config_add_nginx
+ynh_config_add_systemd
+yunohost service add "$app" --description="Mappenwerk Bewerber-Portal" --log="/var/log/$app/$app.log"
+
+#=================================================
+# START SYSTEMD SERVICE
+#=================================================
+ynh_script_progression "Starting $app's systemd service..."
+
+ynh_systemctl --service="$app" --action="start"
+
+#=================================================
+# END OF SCRIPT
+#=================================================
+
+ynh_script_progression "Upgrade of $app completed"

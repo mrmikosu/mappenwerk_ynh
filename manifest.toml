@@ -1,0 +1,78 @@
+#:schema https://raw.githubusercontent.com/YunoHost/apps/main/schemas/manifest.v2.schema.json
+
+packaging_format = 2
+
+id = "mappenwerk"
+name = "Mappenwerk"
+description.en = "Applicant portfolio with public mappe, print cards and QR analytics"
+description.fr = "Portfolio candidat avec mappe publique, cartes imprimées et analytics QR"
+description.de = "Bewerber-Mappe mit öffentlicher Web-Mappe, Druckkarten und QR-Analytics"
+
+version = "0.1.0~ynh1"
+
+maintainers = ["Michael Wollgramm"]
+
+[upstream]
+license = "AGPL-3.0-only"
+website = "https://bewerbung.wollgramm.de"
+code = "https://github.com/mrmikosu/bewerber-portal"
+admindoc = "https://github.com/mrmikosu/mappenwerk_ynh"
+
+[integration]
+yunohost = ">= 12.1.17"
+helpers_version = "2.1"
+architectures = ["amd64", "arm64"]
+multi_instance = true
+
+ldap = false
+sso = false
+
+disk = "400M"
+ram.build = "2G"
+ram.runtime = "400M"
+
+[install]
+    [install.domain]
+    type = "domain"
+
+    # Next.js app is designed for domain root (public /m and /q routes).
+    [install.init_main_permission]
+    help.en = "Must stay open to visitors so recruiters can open /m and /q links without a YunoHost account."
+    help.fr = "Doit rester ouvert aux visiteurs pour que les recruteurs ouvrent /m et /q sans compte YunoHost."
+    help.de = "Muss für Besucher offen bleiben, damit Recruiter /m- und /q-Links ohne YunoHost-Konto öffnen können."
+    type = "group"
+    default = "visitors"
+
+[resources]
+    [resources.sources.main]
+    # Upstream Next.js app (update URL/sha after pushing bewerber-portal to GitHub).
+    url = "https://github.com/mrmikosu/bewerber-portal/archive/refs/heads/main.tar.gz"
+    sha256 = "4b7ce7d77426d31559be49e7ff5dfb9c82f635b51e0cee7a7b6af6e1c8141499"
+    # During packaging tests you can override with a local tarball via install args / pack-source.sh
+
+    autoupdate.strategy = "latest_github_tag"
+    autoupdate.upstream = "https://github.com/mrmikosu/bewerber-portal"
+
+    [resources.system_user]
+
+    [resources.install_dir]
+    group = "www-data:r-x"
+
+    [resources.data_dir]
+
+    [resources.permissions]
+    main.url = "/"
+    main.auth_header = false
+
+    [resources.ports]
+    main.default = 3000
+
+    [resources.nodejs]
+    version = "20"
+
+    [resources.apt]
+    packages = [
+        "build-essential",
+        "python3",
+        "pkg-config",
+    ]
