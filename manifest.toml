@@ -8,7 +8,7 @@ description.en = "Applicant portfolio with public mappe, print cards and QR anal
 description.fr = "Portfolio candidat avec mappe publique, cartes imprimées et analytics QR"
 description.de = "Bewerber-Mappe mit öffentlicher Web-Mappe, Druckkarten und QR-Analytics"
 
-version = "0.1.0~ynh6"
+version = "0.1.0~ynh7"
 
 maintainers = ["Michael Wollgramm"]
 
@@ -35,7 +35,6 @@ ram.runtime = "400M"
     [install.domain]
     type = "domain"
 
-    # Next.js app is designed for domain root (public /m and /q routes).
     [install.init_main_permission]
     help.en = "Must stay open to visitors so recruiters can open /m and /q links without a YunoHost account."
     help.fr = "Doit rester ouvert aux visiteurs pour que les recruteurs ouvrent /m et /q sans compte YunoHost."
@@ -43,11 +42,37 @@ ram.runtime = "400M"
     type = "group"
     default = "visitors"
 
+    [install.admin_email]
+    ask.en = "Admin login email"
+    ask.fr = "E-mail de connexion admin"
+    ask.de = "Admin-Login-E-Mail"
+    help.en = "This creates the first verified Mappenwerk account (registration stays closed)."
+    help.fr = "Crée le premier compte Mappenwerk vérifié (l’inscription reste fermée)."
+    help.de = "Legt das erste verifizierte Mappenwerk-Konto an (Registrierung bleibt geschlossen)."
+    type = "email"
+    example = "bewerbung@example.com"
+
+    [install.admin_password]
+    ask.en = "Admin password"
+    ask.fr = "Mot de passe admin"
+    ask.de = "Admin-Passwort"
+    help.en = "At least 12 characters. Not stored in YunoHost settings — only hashed in the app database."
+    help.fr = "Au moins 12 caractères. Non stocké dans les réglages YunoHost — uniquement hashé dans la base de l’app."
+    help.de = "Mindestens 12 Zeichen. Wird nicht in YunoHost-Settings gespeichert — nur gehasht in der App-Datenbank."
+    type = "password"
+
+    [install.admin_name]
+    ask.en = "Admin display name"
+    ask.fr = "Nom affiché de l’admin"
+    ask.de = "Anzeigename des Admins"
+    type = "string"
+    default = "Admin"
+    example = "Michael Wollgramm"
+
 [resources]
     [resources.sources.main]
-    # Upstream Next.js app (update URL/sha after pushing bewerber-portal to GitHub).
     url = "https://github.com/mrmikosu/bewerber-portal/archive/refs/heads/main.tar.gz"
-    sha256 = "7f92c6d315d1fdf416845a14890790e45b3f937511e95d7af687045c35deed94"
+    sha256 = "3dd5e9b6c81644c930042bd082b276f4ce3d90e0aacf8eac908efa361ecee090"
     in_subdir = true
 
     autoupdate.strategy = "latest_github_tag"

@@ -4,6 +4,30 @@ source _common.sh
 source /usr/share/yunohost/helpers
 
 #=================================================
+# VALIDATE ADMIN ARGS
+#=================================================
+
+admin_email="${admin_email:-}"
+admin_password="${admin_password:-}"
+admin_name="${admin_name:-Admin}"
+
+admin_email="$(echo "$admin_email" | tr '[:upper:]' '[:lower:]' | xargs)"
+
+if [[ ! "$admin_email" =~ @ ]]; then
+  ynh_die "admin_email must be a valid email address"
+fi
+if [ "${#admin_password}" -lt 12 ]; then
+  ynh_die "admin_password must be at least 12 characters"
+fi
+if [ -z "$admin_name" ]; then
+  ynh_die "admin_name is required"
+fi
+
+# Persist non-secret admin identity (password is NEVER saved as a setting)
+ynh_app_setting_set --key=admin_email --value="$admin_email"
+ynh_app_setting_set --key=admin_name --value="$admin_name"
+
+#=================================================
 # DOWNLOAD, CHECK AND UNPACK SOURCE
 #=================================================
 ynh_script_progression "Setting up source files..."
@@ -51,15 +75,26 @@ mappenwerk_setup_data_links
 ynh_script_progression "Building $app (npm + prisma + next)..."
 
 pushd "$install_dir"
-  # Do not hide build output — failures must be visible in the install log.
   ynh_exec_as_app npm ci
   ynh_exec_as_app npx prisma generate
   ynh_exec_as_app npx prisma migrate deploy
   ynh_exec_as_app env NODE_OPTIONS="--max-old-space-size=3072" npm run build
-  # Soft-launch admin (idempotent upsert) — registration stays closed
-  if [ -f "$install_dir/scripts/bootstrap-admin.mjs" ]; then
-    ynh_exec_as_app node scripts/bootstrap-admin.mjs || true
+
+  ynh_script_progression "Creating admin account..."
+  if [ ! -f "$install_dir/scripts/bootstrap-admin.mjs" ]; then
+    ynh_die "scripts/bootstrap-admin.mjs missing from upstream source"
   fi
+  ynh_exec_as_app \
+    env \
+      ADMIN_EMAIL="$admin_email" \
+      ADMIN_PASSWORD="$admin_password" \
+      ADMIN_NAME="$admin_name" \
+      ADMIN_REQUIRE_ENV=1 \
+      node scripts/bootstrap-admin.mjs
+
+  # Drop plaintext password from this shell as soon as the hash is stored
+  unset admin_password
+
   ynh_exec_as_app npm prune --omit=dev
 popd
 
@@ -87,4 +122,4 @@ ynh_systemctl --service="$app" --action="start" --log_path="systemd"
 # END OF SCRIPT
 #=================================================
 
-ynh_script_progression "Installation of $app completed"
+ynh_script_progression "Installation of $app completed — login at https://$domain/login with $admin_email"

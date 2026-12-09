@@ -1,9 +1,31 @@
+## Install (with admin account)
+
+Registration stays closed. The installer asks for admin email, password (≥12) and display name, then creates a verified admin in the app database.
+
+CLI example:
+
+```bash
+sudo yunohost app remove mappenwerk   # if reinstalling
+sudo yunohost app install https://github.com/mrmikosu/mappenwerk_ynh \
+  --args "domain=bewerbung.wollgramm.de&init_main_permission=visitors&admin_email=bewerbung@wollgramm.de&admin_password=YourSecurePass123&admin_name=Michael%20Wollgramm"
+```
+
+Then open `https://<domain>/login` with that email/password.
+
 ## After install
 
-1. Remove any conflicting app on the same domain (e.g. YunoHost **My Webapp** on `bewerbung.wollgramm.de`) before installing Mappenwerk.
-2. Soft-launch auth: public registration stays closed (`AUTH_PUBLIC_ENABLED=false`). Create the first account via seed/local, or temporarily flip the flag, rebuild, then lock again.
-3. Set the public base URL under **Einstellungen** if QR/mappe links should not rely on `APP_URL`.
-4. Secrets (`SESSION_SECRET`, `TOKEN_PEPPER`) are generated at install. Changing them invalidates sessions and/or public token hashes.
+1. Remove any conflicting app on the same domain (e.g. **My Webapp**) before installing.
+2. Set the public base URL under **Einstellungen** if QR/mappe links should not rely on `APP_URL`.
+3. Secrets (`SESSION_SECRET`, `TOKEN_PEPPER`) are generated at install. Changing them invalidates sessions and/or public token hashes.
+4. Admin email/name are stored in YunoHost app settings. The password is **only** stored as a bcrypt hash in SQLite — never in YunoHost settings.
+
+## Change admin later
+
+Webadmin → Mappenwerk → Configuration, or:
+
+```bash
+sudo yunohost app config set mappenwerk -a 'admin_email=…&admin_name=…&admin_password=…'
+```
 
 ## Data
 
@@ -16,17 +38,4 @@
 sudo yunohost app upgrade mappenwerk -u https://github.com/mrmikosu/mappenwerk_ynh
 ```
 
-## First login (soft-launch)
-
-Registration is closed. Create the admin user on the server:
-
-```bash
-cd /var/www/mappenwerk
-sudo -u mappenwerk -H bash -lc '
-  export PATH="$(ls -d /opt/node_n/n/versions/node/22*/bin | tail -1):$PATH"
-  set -a; . ./.env; set +a
-  node scripts/bootstrap-admin.mjs
-'
-```
-
-Default: `bewerbung@wollgramm.de` / `Wollgramm2026!` (override with `ADMIN_EMAIL` / `ADMIN_PASSWORD`).
+Upgrades keep the existing admin; they do not reset the password.

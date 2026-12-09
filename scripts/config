@@ -1,0 +1,50 @@
+#!/bin/bash
+
+source /usr/share/yunohost/helpers
+
+#=================================================
+# APPLY ADMIN CHANGES FROM CONFIG PANEL
+#=================================================
+
+ynh_app_config_validate() {
+  if [ "${changed[admin_email]:-}" = "1" ] && [[ ! "$admin_email" =~ @ ]]; then
+    ynh_print_err "Invalid admin email"
+    return 1
+  fi
+  if [ -n "${admin_password:-}" ] && [ "${#admin_password}" -lt 12 ]; then
+    ynh_print_err "Admin password must be at least 12 characters"
+    return 1
+  fi
+  return 0
+}
+
+ynh_app_config_apply() {
+  if [ ! -f "$install_dir/scripts/bootstrap-admin.mjs" ]; then
+    ynh_print_warn "bootstrap-admin.mjs missing — skip admin update"
+    return 0
+  fi
+
+  # Only rewrite the account when email/name changed or a new password was provided
+  if [ "${changed[admin_email]:-0}" = "1" ] || [ "${changed[admin_name]:-0}" = "1" ] || [ -n "${admin_password:-}" ]; then
+    ynh_script_progression "Updating Mappenwerk admin account..."
+    pushd "$install_dir"
+      if [ -z "${admin_password:-}" ]; then
+        ynh_print_warn "No new password entered — email/name alone cannot be applied without a password reset. Enter a password to update the admin account."
+        popd
+        return 0
+      fi
+      ynh_exec_as_app \
+        env \
+          ADMIN_EMAIL="$admin_email" \
+          ADMIN_PASSWORD="$admin_password" \
+          ADMIN_NAME="${admin_name:-Admin}" \
+          ADMIN_REQUIRE_ENV=1 \
+          node scripts/bootstrap-admin.mjs
+    popd
+    # Never persist the plaintext password in app settings
+    unset admin_password
+    ynh_app_setting_delete --key=admin_password || true
+  fi
+}
+
+ynh_app_config_run "$1"

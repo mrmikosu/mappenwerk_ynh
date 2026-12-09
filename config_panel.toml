@@ -1,0 +1,35 @@
+#:schema https://raw.githubusercontent.com/YunoHost/apps/master/schemas/config_panel.v1.schema.json
+
+version = "1.0"
+
+[main]
+name.en = "Mappenwerk"
+name.de = "Mappenwerk"
+
+    [main.admin]
+    name.en = "Admin account"
+    name.de = "Admin-Konto"
+    name.fr = "Compte administrateur"
+
+        [main.admin.admin_email]
+        ask.en = "Admin login email"
+        ask.de = "Admin-Login-E-Mail"
+        ask.fr = "E-mail de connexion admin"
+        type = "email"
+        bind = "admin_email"
+
+        [main.admin.admin_name]
+        ask.en = "Admin display name"
+        ask.de = "Anzeigename"
+        ask.fr = "Nom affiché"
+        type = "string"
+        bind = "admin_name"
+
+        [main.admin.admin_password]
+        ask.en = "Set new admin password (leave empty to keep current)"
+        ask.de = "Neues Admin-Passwort (leer = unverändert)"
+        ask.fr = "Nouveau mot de passe admin (vide = inchangé)"
+        type = "password"
+        optional = true
+        help.en = "Applies immediately via bootstrap-admin. Password is never stored in YunoHost settings."
+        help.de = "Wird sofort über bootstrap-admin gesetzt. Passwort landet nicht in den YunoHost-Settings."
