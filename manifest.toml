@@ -8,7 +8,7 @@ description.en = "Applicant portfolio with public mappe, print cards and QR anal
 description.fr = "Portfolio candidat avec mappe publique, cartes imprimées et analytics QR"
 description.de = "Bewerber-Mappe mit öffentlicher Web-Mappe, Druckkarten und QR-Analytics"
 
-version = "0.1.0~ynh7"
+version = "0.1.0~ynh8"
 
 maintainers = ["Michael Wollgramm"]
 
@@ -72,7 +72,7 @@ ram.runtime = "400M"
 [resources]
     [resources.sources.main]
     url = "https://github.com/mrmikosu/bewerber-portal/archive/refs/heads/main.tar.gz"
-    sha256 = "3dd5e9b6c81644c930042bd082b276f4ce3d90e0aacf8eac908efa361ecee090"
+    sha256 = "0e1f54e08c0b747210bd4ac7c881962d1d1acb5af15e4b42b9889763ba826927"
     in_subdir = true
 
     autoupdate.strategy = "latest_github_tag"
