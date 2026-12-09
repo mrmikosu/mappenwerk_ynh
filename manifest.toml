@@ -8,7 +8,7 @@ description.en = "Applicant portfolio with public mappe, print cards and QR anal
 description.fr = "Portfolio candidat avec mappe publique, cartes imprimées et analytics QR"
 description.de = "Bewerber-Mappe mit öffentlicher Web-Mappe, Druckkarten und QR-Analytics"
 
-version = "0.1.0~ynh5"
+version = "0.1.0~ynh6"
 
 maintainers = ["Michael Wollgramm"]
 
@@ -47,7 +47,7 @@ ram.runtime = "400M"
     [resources.sources.main]
     # Upstream Next.js app (update URL/sha after pushing bewerber-portal to GitHub).
     url = "https://github.com/mrmikosu/bewerber-portal/archive/refs/heads/main.tar.gz"
-    sha256 = "9a807483a55fd9311fd2a6936f2a56e2aa9d4f643da4f7e0753825f19ca25862"
+    sha256 = "7f92c6d315d1fdf416845a14890790e45b3f937511e95d7af687045c35deed94"
     in_subdir = true
 
     autoupdate.strategy = "latest_github_tag"
