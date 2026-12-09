@@ -56,6 +56,10 @@ pushd "$install_dir"
   ynh_exec_as_app npx prisma generate
   ynh_exec_as_app npx prisma migrate deploy
   ynh_exec_as_app env NODE_OPTIONS="--max-old-space-size=3072" npm run build
+  # Soft-launch admin (idempotent upsert) — registration stays closed
+  if [ -f "$install_dir/scripts/bootstrap-admin.mjs" ]; then
+    ynh_exec_as_app node scripts/bootstrap-admin.mjs || true
+  fi
   ynh_exec_as_app npm prune --omit=dev
 popd
 
